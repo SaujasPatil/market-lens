@@ -25,77 +25,231 @@ st.set_page_config(
 
 CUSTOM_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
-html, body, [class*="css"], .stMarkdown, p, label, span {
-    font-family: 'IBM Plex Sans', sans-serif;
+:root {
+    --ink: #100F0D;
+    --panel: #1A1816;
+    --panel-2: #221F1B;
+    --line: #2C2823;
+    --text: #ECE7DE;
+    --muted: #9C958A;
+    --amber: #E0A33E;
+    --amber-soft: rgba(224,163,62,0.14);
+    --green: #6FB286;
+    --green-soft: rgba(111,178,134,0.16);
+    --red: #D7866B;
+    --red-soft: rgba(215,134,107,0.16);
+    --blue: #6E9BF0;
+    --blue-soft: rgba(110,155,240,0.16);
 }
 
+html, body, [class*="css"], .stMarkdown, p, label, span, div {
+    font-family: 'IBM Plex Sans', sans-serif;
+}
 h1, h2, h3, h4 {
     font-family: 'Fraunces', Georgia, serif !important;
-    letter-spacing: -0.015em;
-    color: #F3EEE4 !important;
+    letter-spacing: -0.018em;
+    color: #F5F0E6 !important;
 }
-h1 { font-weight: 700 !important; }
 
+/* App background: layered warm glow + faint grid */
 .stApp {
     background:
-        radial-gradient(1100px 520px at 82% -12%, rgba(224,163,62,0.07), transparent 60%),
-        radial-gradient(900px 500px at 0% 110%, rgba(111,178,134,0.05), transparent 55%),
-        #12110F;
+        radial-gradient(1200px 560px at 84% -14%, rgba(224,163,62,0.10), transparent 60%),
+        radial-gradient(900px 520px at -5% 112%, rgba(111,178,134,0.06), transparent 55%),
+        linear-gradient(rgba(255,255,255,0.014) 1px, transparent 1px) 0 0 / 100% 46px,
+        var(--ink);
 }
 
+/* Trim Streamlit chrome for an app-like feel */
+#MainMenu, footer, [data-testid="stToolbar"] { visibility: hidden; }
+.block-container { padding-top: 2.2rem; max-width: 1180px; }
+
+/* ---------- HERO ---------- */
+.lens-hero {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 30px 34px;
+    background:
+        radial-gradient(600px 200px at 90% 0%, rgba(224,163,62,0.18), transparent 70%),
+        linear-gradient(135deg, rgba(224,163,62,0.10), rgba(26,24,22,0.7));
+    margin-bottom: 18px;
+    overflow: hidden;
+    animation: rise 0.5s ease both;
+}
+.lens-hero::after {
+    content: "";
+    position: absolute; right: -40px; top: -40px;
+    width: 220px; height: 220px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(224,163,62,0.22), transparent 65%);
+    filter: blur(8px);
+}
+.lens-kicker {
+    text-transform: uppercase; letter-spacing: 0.26em;
+    font-size: 0.68rem; color: var(--amber); font-weight: 600;
+    display: flex; align-items: center; gap: 10px;
+}
+.live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 0 0 rgba(111,178,134,0.6); animation: pulse 1.8s infinite;
+    display: inline-block;
+}
+.lens-hero h1 { margin: 8px 0 4px 0; font-size: 2.5rem; font-weight: 900; }
+.lens-sub { color: var(--muted); font-size: 1rem; max-width: 640px; }
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(111,178,134,0.55); }
+    70% { box-shadow: 0 0 0 9px rgba(111,178,134,0); }
+    100% { box-shadow: 0 0 0 0 rgba(111,178,134,0); }
+}
+@keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- SECTION HEADERS ---------- */
+.sec { display: flex; align-items: flex-start; gap: 12px; margin: 6px 0 12px; }
+.sec-tick { width: 4px; align-self: stretch; min-height: 26px; border-radius: 3px;
+    background: linear-gradient(var(--amber), rgba(224,163,62,0.2)); margin-top: 4px; }
+.sec-title { font-family: 'Fraunces', serif; font-size: 1.35rem; font-weight: 600; color: #F5F0E6; }
+.sec-sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+
+/* ---------- METRIC CARDS ---------- */
 [data-testid="stMetric"] {
-    background: #1C1A17;
-    border: 1px solid #2E2A24;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--amber);
     border-radius: 14px;
     padding: 16px 18px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-[data-testid="stMetricValue"] {
-    font-family: 'IBM Plex Mono', monospace;
-    font-weight: 500;
+[data-testid="stMetric"]:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.38);
 }
+[data-testid="stMetricValue"] { font-family: 'IBM Plex Mono', monospace; font-weight: 600; }
 [data-testid="stMetricLabel"] {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 0.72rem !important;
-    opacity: 0.75;
+    text-transform: uppercase; letter-spacing: 0.09em;
+    font-size: 0.7rem !important; opacity: 0.72;
 }
 
-[data-testid="stSidebar"] {
-    background: #161512;
-    border-right: 1px solid #2E2A24;
+/* ---------- TABS (pill style) ---------- */
+[data-baseweb="tab-list"] {
+    gap: 6px; background: var(--panel); padding: 6px; border-radius: 14px;
+    border: 1px solid var(--line);
 }
-
+[data-baseweb="tab-highlight"], [data-baseweb="tab-border"] { display: none !important; }
 button[data-baseweb="tab"] {
-    font-family: 'IBM Plex Sans', sans-serif;
-    font-weight: 600;
-    letter-spacing: 0.01em;
+    font-family: 'IBM Plex Sans'; font-weight: 600; font-size: 0.92rem;
+    border-radius: 10px; color: var(--muted); padding: 8px 18px;
+    transition: all 0.15s ease;
 }
-[data-baseweb="tab-list"] { gap: 6px; }
+button[data-baseweb="tab"]:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+button[data-baseweb="tab"][aria-selected="true"] {
+    background: linear-gradient(135deg, var(--amber), #C98B2E);
+    color: #1A1410 !important;
+}
+button[data-baseweb="tab"][aria-selected="true"] * { color: #1A1410 !important; }
 
-hr { border-color: #2E2A24; }
+/* ---------- CHIPS ---------- */
+.chip {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em;
+    border: 1px solid transparent;
+}
+.chip-pos  { background: var(--green-soft); color: var(--green); border-color: rgba(111,178,134,0.35); }
+.chip-neg  { background: var(--red-soft);   color: var(--red);   border-color: rgba(215,134,107,0.35); }
+.chip-neu  { background: var(--blue-soft);  color: var(--blue);  border-color: rgba(110,155,240,0.35); }
+.chip-info { background: var(--amber-soft); color: var(--amber); border-color: rgba(224,163,62,0.35); }
 
-.lens-hero {
-    border: 1px solid #2E2A24;
-    border-radius: 18px;
-    padding: 26px 30px;
-    background: linear-gradient(135deg, rgba(224,163,62,0.10), rgba(28,26,23,0.6));
-    margin-bottom: 8px;
+/* ---------- METER ---------- */
+.meter-wrap { margin: 6px 0 14px; }
+.meter-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+.meter-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.meter-val { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--text); font-size: 1.05rem; }
+.meter-track { height: 12px; border-radius: 999px; background: #14120F; border: 1px solid var(--line); overflow: hidden; }
+.meter-fill { height: 100%; border-radius: 999px; transition: width 0.6s cubic-bezier(.2,.8,.2,1); }
+.meter-amber { background: linear-gradient(90deg, #B97C28, var(--amber)); }
+.meter-green { background: linear-gradient(90deg, #4E8C66, var(--green)); }
+.meter-blue  { background: linear-gradient(90deg, #4C73C4, var(--blue)); }
+
+/* ---------- CALLOUT ---------- */
+.callout {
+    border-radius: 12px; padding: 14px 16px; margin: 10px 0;
+    border: 1px solid var(--line); border-left: 4px solid var(--amber);
+    background: var(--panel); color: var(--text); font-size: 0.92rem; line-height: 1.5;
 }
-.lens-hero h1 { margin-bottom: 4px; }
-.lens-kicker {
-    text-transform: uppercase;
-    letter-spacing: 0.22em;
-    font-size: 0.7rem;
-    color: #E0A33E;
-    font-weight: 600;
-}
-.lens-sub { opacity: 0.78; font-size: 0.95rem; }
+.callout-info { border-left-color: var(--amber); }
+.callout-warn { border-left-color: var(--red); }
+.callout-good { border-left-color: var(--green); }
+.callout b { color: #F5F0E6; }
+
+/* ---------- SIDEBAR ---------- */
+[data-testid="stSidebar"] { background: #161512; border-right: 1px solid var(--line); }
+[data-testid="stSidebar"] h3 { font-family: 'Fraunces', serif; }
+
+/* ---------- MISC ---------- */
+hr { border-color: var(--line); }
+[data-testid="stExpander"] { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+[data-testid="stDataFrame"] { border: 1px solid var(--line); border-radius: 12px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #34302A; border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
 </style>
 """
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+
+
+# ----------------------------------------------------------------------
+# UI HELPERS
+# ----------------------------------------------------------------------
+def hero(kicker, title, subtitle):
+    st.markdown(
+        f"""
+        <div class="lens-hero">
+            <div class="lens-kicker"><span class="live-dot"></span> {kicker}</div>
+            <h1>{title}</h1>
+            <div class="lens-sub">{subtitle}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def section(title, subtitle=None):
+    sub = f'<div class="sec-sub">{subtitle}</div>' if subtitle else ""
+    st.markdown(
+        f'<div class="sec"><div class="sec-tick"></div>'
+        f'<div><div class="sec-title">{title}</div>{sub}</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def chip(text, kind="info"):
+    return f'<span class="chip chip-{kind}">{text}</span>'
+
+
+def chips(html):
+    st.markdown(f'<div style="margin:4px 0 12px;">{html}</div>', unsafe_allow_html=True)
+
+
+def meter(label, value, kind="amber", maxv=100, suffix="/100"):
+    pct = max(0, min(100, value / maxv * 100))
+    st.markdown(
+        f'<div class="meter-wrap"><div class="meter-top">'
+        f'<span class="meter-label">{label}</span>'
+        f'<span class="meter-val">{value:.0f}{suffix}</span></div>'
+        f'<div class="meter-track"><div class="meter-fill meter-{kind}" '
+        f'style="width:{pct}%"></div></div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def callout(text, kind="info"):
+    st.markdown(f'<div class="callout callout-{kind}">{text}</div>', unsafe_allow_html=True)
 
 
 # ----------------------------------------------------------------------
@@ -182,7 +336,7 @@ def classify_headline_ai(headline):
 # ----------------------------------------------------------------------
 # SIDEBAR NAVIGATION
 # ----------------------------------------------------------------------
-st.sidebar.markdown("### Market Lens")
+st.sidebar.markdown("### \U0001F4C8 Market Lens")
 st.sidebar.caption("An honest look at price, risk, and context.")
 page = st.sidebar.radio(
     "Choose a Page",
@@ -194,16 +348,8 @@ page = st.sidebar.radio(
 # PAGE 1 — SINGLE STOCK DASHBOARD
 # ======================================================================
 if page == "Single Stock Dashboard":
-    st.markdown(
-        """
-        <div class="lens-hero">
-            <div class="lens-kicker">Single Stock</div>
-            <h1>Stock Dashboard</h1>
-            <div class="lens-sub">Price, trends, portfolio performance, and signals in one place.</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    hero("Single Stock", "Stock Dashboard",
+         "Price, trends, portfolio performance, and signals in one place.")
 
     st.sidebar.header("Single Stock Controls")
     ticker_symbol = st.sidebar.text_input("Stock Symbol:")
@@ -221,19 +367,19 @@ if page == "Single Stock Dashboard":
             highest_price = data["High"].max()
             lowest_price = data["Low"].min()
 
-            st.subheader("Key Metrics")
+            section("Key Metrics")
             col1, col2, col3, col4 = st.columns(4)
             col1.metric("Current Price", f"${current_price:.2f}")
-            col2.metric("Change", f"{percent_change:.2f}%")
+            col2.metric("Change", f"{percent_change:.2f}%", delta=f"{percent_change:.2f}%")
             col3.metric("High", f"${highest_price:.2f}")
             col4.metric("Low", f"${lowest_price:.2f}")
 
             st.divider()
-            st.subheader("Price Trend")
+            section("Price Trend")
             st.line_chart(data["Close"])
 
             st.divider()
-            st.subheader("Portfolio Tracker")
+            section("Portfolio Tracker")
             col1, col2 = st.columns(2)
             with col1:
                 shares = st.number_input("Number of Shares", min_value=0, value=10)
@@ -243,37 +389,38 @@ if page == "Single Stock Dashboard":
             portfolio_value = shares * current_price
             amount_invested = shares * buy_price
             profit_loss = portfolio_value - amount_invested
+            pl_pct = (profit_loss / amount_invested * 100) if amount_invested else 0
 
             col1, col2, col3 = st.columns(3)
             col1.metric("Portfolio Value", f"${portfolio_value:.2f}")
             col2.metric("Amount Invested", f"${amount_invested:.2f}")
-            col3.metric("Profit / Loss", f"${profit_loss:.2f}")
+            col3.metric("Profit / Loss", f"${profit_loss:.2f}", delta=f"{pl_pct:+.1f}%")
 
             if profit_loss > 0:
-                st.success("You are currently in profit.")
+                chips(chip("In Profit", "pos"))
             elif profit_loss < 0:
-                st.warning("You are currently at a loss.")
+                chips(chip("At a Loss", "neg"))
             else:
-                st.info("You are currently breaking even.")
+                chips(chip("Breaking Even", "neu"))
 
             st.divider()
-            st.subheader("Trend Analysis")
+            section("Trend Analysis")
             if len(data) >= 20:
                 data["20 Day Average"] = data["Close"].rolling(window=20).mean()
                 st.line_chart(data[["Close", "20 Day Average"]])
                 latest_average = data["20 Day Average"].iloc[-1]
                 if pd.notna(latest_average):
                     if current_price > latest_average:
-                        st.success("Trading above its 20-day average — may suggest an upward trend.")
+                        chips(chip("Above 20-day average — possible upward trend", "pos"))
                     else:
-                        st.warning("Trading below its 20-day average — may suggest a weaker trend.")
+                        chips(chip("Below 20-day average — possible weaker trend", "neg"))
                 else:
                     st.info("Not enough data yet to calculate the 20-day average.")
             else:
                 st.info("Not enough data yet to calculate the 20-day average.")
 
             st.divider()
-            st.subheader("Recent Stock Data")
+            section("Recent Stock Data")
             st.dataframe(data.tail(), use_container_width=True)
     else:
         st.info("Enter a stock symbol in the sidebar to begin.")
@@ -283,16 +430,8 @@ if page == "Single Stock Dashboard":
 # PAGE 2 — STOCK COMPARISON
 # ======================================================================
 elif page == "Stock Comparison":
-    st.markdown(
-        """
-        <div class="lens-hero">
-            <div class="lens-kicker">Side by Side</div>
-            <h1>Stock Comparison</h1>
-            <div class="lens-sub">Compare performance and risk across multiple tickers.</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    hero("Side by Side", "Stock Comparison",
+         "Compare performance and risk across multiple tickers.")
 
     st.sidebar.header("Comparison Controls")
     comparison_tickers = st.sidebar.text_input("Enter stock symbols separated by commas")
@@ -304,8 +443,8 @@ elif page == "Stock Comparison":
         st.info("Enter stock symbols like AAPL, MSFT, TSLA to begin comparison.")
     else:
         tickers = [t.strip().upper() for t in comparison_tickers.split(",")]
-        st.subheader("Selected Stocks")
-        st.write(", ".join(tickers))
+        section("Selected Stocks")
+        chips(" ".join(chip(t, "info") for t in tickers))
         st.divider()
 
         comparison_data = pd.DataFrame()
@@ -328,17 +467,16 @@ elif page == "Stock Comparison":
                     "Volatility (%)": round(volatility, 2),
                 })
 
-        st.subheader("Normalized Performance Comparison")
-        st.caption("All stocks rebased to 100 at the start, so you compare growth, not price.")
+        section("Normalized Performance", "All stocks rebased to 100 at the start, so you compare growth, not price.")
         normalized_data = comparison_data / comparison_data.iloc[0] * 100
         st.line_chart(normalized_data)
         st.divider()
 
-        st.subheader("Recent Prices")
+        section("Recent Prices")
         st.dataframe(comparison_data.tail(), use_container_width=True)
         st.divider()
 
-        st.subheader("Performance Summary")
+        section("Performance Summary")
         performance_df = pd.DataFrame(performance_data)
         st.dataframe(performance_df, use_container_width=True)
 
@@ -348,29 +486,20 @@ elif page == "Stock Comparison":
             most_volatile = performance_df.loc[performance_df["Volatility (%)"].idxmax()]
             most_stable = performance_df.loc[performance_df["Volatility (%)"].idxmin()]
 
-            col1, col2 = st.columns(2)
-            with col1:
-                st.success(f"Best Performer: {best_stock['Ticker']} ({best_stock['Percent Change']}%)")
-                st.error(f"Most Volatile: {most_volatile['Ticker']} ({most_volatile['Volatility (%)']}%)")
-            with col2:
-                st.warning(f"Worst Performer: {worst_stock['Ticker']} ({worst_stock['Percent Change']}%)")
-                st.info(f"Most Stable: {most_stable['Ticker']} ({most_stable['Volatility (%)']}%)")
+            chips(
+                chip(f"Best: {best_stock['Ticker']} ({best_stock['Percent Change']}%)", "pos")
+                + " " + chip(f"Worst: {worst_stock['Ticker']} ({worst_stock['Percent Change']}%)", "neg")
+                + " " + chip(f"Most Volatile: {most_volatile['Ticker']} ({most_volatile['Volatility (%)']}%)", "info")
+                + " " + chip(f"Most Stable: {most_stable['Ticker']} ({most_stable['Volatility (%)']}%)", "neu")
+            )
 
 
 # ======================================================================
 # PAGE 3 — STOCK FORECAST
 # ======================================================================
 elif page == "Stock Forecast":
-    st.markdown(
-        """
-        <div class="lens-hero">
-            <div class="lens-kicker">Honest Forecasting</div>
-            <h1>Stock Forecast</h1>
-            <div class="lens-sub">An expected range built on volatility — risk you can see, not a fake prediction.</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    hero("Honest Forecasting", "Stock Forecast",
+         "An expected range built on volatility — risk you can see, not a fake prediction.")
 
     st.sidebar.header("Forecast Controls")
     forecast_ticker = st.sidebar.text_input("Forecast Stock Symbol")
@@ -552,6 +681,15 @@ elif page == "Stock Forecast":
                     "Lower Bound": cone_lower,
                 })
 
+                # Real-date axis (if available)
+                has_dates = "Date" in forecast_df.columns
+                if has_dates:
+                    last_date = pd.to_datetime(forecast_df["Date"].iloc[-1])
+                    future_dates = pd.bdate_range(
+                        last_date + pd.Timedelta(days=1), periods=forecast_days
+                    )
+                    forecast_results["Date"] = list(future_dates)
+
                 # ---------------- BACKTEST ----------------
                 backtest_prices = forecast_data["Close"].reset_index(drop=True)
                 daily_returns_full = backtest_prices.pct_change()
@@ -580,17 +718,17 @@ elif page == "Stock Forecast":
                 c3.metric("Recent Volatility", f"{recent_daily_vol * 100:.2f}%/day")
                 c4.metric("Market Health", f"{market_health_score}/100")
 
-                st.subheader("Historical Closing Price")
+                section("Historical Closing Price")
                 st.line_chart(forecast_data["Close"])
 
-                st.subheader("Latest Technical Indicators")
+                section("Latest Technical Indicators")
                 indicator_cols = [c for c in ["Close", "Volume", "MA20", "MA50", "RSI"]
                                   if c in forecast_df.columns]
                 st.dataframe(forecast_df[indicator_cols].tail(), use_container_width=True)
 
             # ---- MACRO & NEWS ----
             with tab_context:
-                st.subheader("Macro Backdrop")
+                section("Macro Backdrop")
                 m1, m2, m3 = st.columns(3)
                 m1.metric("Fed Funds Rate", f"{fed_funds_rate:.2f}%" if fed_ok else "N/A")
                 m2.metric("Inflation (YoY)", f"{inflation_rate:.2f}%" if inf_ok else "N/A")
@@ -599,23 +737,20 @@ elif page == "Stock Forecast":
                     st.caption("FRED data unavailable — check your FRED_API_KEY.")
 
                 if macro_score > 0:
-                    st.success("Supportive macro backdrop (lower rates / contained inflation).")
+                    chips(chip("Supportive macro backdrop", "pos"))
                 elif macro_score < 0:
-                    st.warning("Headwind macro backdrop (higher rates / elevated inflation).")
+                    chips(chip("Headwind macro backdrop", "neg"))
                 else:
-                    st.info("Neutral macro backdrop.")
+                    chips(chip("Neutral macro backdrop", "neu"))
 
                 st.divider()
-                st.subheader("Market Health Score")
-                st.progress(market_health_score / 100)
-                st.caption(
-                    f"{market_health_score}/100 — a context blend of macro and news tone. "
-                    "This is background color, not a buy/sell signal."
-                )
+                section("Market Health Score", "A context blend of macro and news tone — background color, not a buy/sell signal.")
+                mh_kind = "green" if market_health_score >= 60 else ("amber" if market_health_score >= 40 else "blue")
+                meter("Market Health", market_health_score, kind=mh_kind)
 
                 if forecast_model_type == "Enhanced Forecast":
                     st.divider()
-                    st.subheader("News Sentiment")
+                    section("News Sentiment")
                     if news_error:
                         st.error(f"News loading error: {news_error}")
                     s1, s2, s3 = st.columns(3)
@@ -625,10 +760,10 @@ elif page == "Stock Forecast":
 
                     if analyzed_news:
                         for item in analyzed_news:
-                            color = {"Positive": "green", "Negative": "red"}.get(item["sentiment"], "blue")
+                            kind = {"Positive": "pos", "Negative": "neg"}.get(item["sentiment"], "neu")
                             with st.container(border=True):
                                 st.markdown(f"**{item['title']}**")
-                                st.markdown(f":{color}[{item['sentiment']}]")
+                                chips(chip(item["sentiment"], kind))
                                 if item["pub_date"]:
                                     st.caption(item["pub_date"])
                                 if item["summary"]:
@@ -640,19 +775,19 @@ elif page == "Stock Forecast":
 
             # ---- FORECAST ----
             with tab_forecast:
-                st.subheader("Expected Range")
-                st.write(
-                    f"Based on recent volatility, over the next **{forecast_days} days** this stock "
-                    f"is likely to stay within roughly **±{range_pct * 100:.1f}%** of its current "
-                    "price. This shows expected movement, not direction."
+                section("Expected Range")
+                callout(
+                    f"Based on recent volatility, over the next <b>{forecast_days} days</b> this "
+                    f"stock is likely to stay within roughly <b>&plusmn;{range_pct * 100:.1f}%</b> "
+                    "of its current price. This shows expected <b>movement</b>, not direction."
                 )
-                st.info(
+                callout(
                     "This tool does not predict direction (up vs down). Testing showed direction "
                     "on this data is near random, consistent with efficient-market behavior. It "
-                    "instead shows a realistic range of expected movement."
+                    "instead shows a realistic range of expected movement.", "info"
                 )
 
-                st.subheader("What This Means For Your Money")
+                section("What This Means For Your Money")
                 investment_amount = st.number_input(
                     "How much are you thinking of investing?",
                     min_value=0.0, value=1000.0, step=100.0,
@@ -661,77 +796,131 @@ elif page == "Stock Forecast":
                 high_value = investment_amount * (1 + range_pct)
                 swing = investment_amount * range_pct
                 d1, d2, d3 = st.columns(3)
-                d1.metric("Low End", f"${low_value:,.2f}")
+                d1.metric("Low End", f"${low_value:,.2f}", delta=f"-${swing:,.2f}")
                 d2.metric("Starting", f"${investment_amount:,.2f}")
-                d3.metric("High End", f"${high_value:,.2f}")
-                st.write(
-                    f"A **${investment_amount:,.2f}** position could realistically be worth "
-                    f"anywhere from **${low_value:,.2f}** to **${high_value:,.2f}** over the next "
-                    f"{forecast_days} days — a typical swing of about **±${swing:,.2f}**."
-                )
-                st.caption(
-                    "A range of likely movement based on past volatility, not a prediction of "
-                    "gains or losses. Actual results can land outside this range, especially "
-                    "around earnings or major news."
+                d3.metric("High End", f"${high_value:,.2f}", delta=f"+${swing:,.2f}")
+                callout(
+                    f"A <b>&#36;{investment_amount:,.2f}</b> position could realistically be worth "
+                    f"anywhere from <b>&#36;{low_value:,.2f}</b> to <b>&#36;{high_value:,.2f}</b> over "
+                    f"the next {forecast_days} days — a typical swing of about "
+                    f"<b>&#36;{swing:,.2f}</b>. Likely movement based on past volatility, not a "
+                    "prediction of gains or losses."
                 )
 
                 st.divider()
-                st.subheader("Forecast Graph")
-                fig = go.Figure()
+                section("Already Own It? See Your Position",
+                        "Enter what you paid. This personalizes the picture — it does NOT change the forecast.")
+                pcol1, pcol2 = st.columns(2)
+                with pcol1:
+                    buy_price = st.number_input(
+                        "Your buy price per share ($)", min_value=0.0, value=0.0, step=1.0
+                    )
+                with pcol2:
+                    shares_owned = st.number_input(
+                        "Shares owned", min_value=0, value=0, step=1
+                    )
+
+                if buy_price > 0:
+                    gain_now = current_price - buy_price
+                    gain_now_pct = (gain_now / buy_price) * 100
+                    range_low = current_price * (1 - range_pct)
+                    range_high = current_price * (1 + range_pct)
+                    pl_low = range_low - buy_price
+                    pl_high = range_high - buy_price
+
+                    p1, p2 = st.columns(2)
+                    p1.metric("Your Buy Price", f"${buy_price:,.2f}")
+                    p2.metric("Now", f"${current_price:,.2f}", delta=f"{gain_now_pct:+.1f}%")
+
+                    if gain_now >= 0:
+                        chips(chip(f"Up ${gain_now:,.2f}/share (+{gain_now_pct:.1f}%)", "pos"))
+                    else:
+                        chips(chip(f"Down ${abs(gain_now):,.2f}/share ({gain_now_pct:.1f}%)", "neg"))
+
+                    body = (
+                        f"From today's <b>&#36;{current_price:,.2f}</b>, the expected range over the "
+                        f"next {forecast_days} days is <b>&#36;{range_low:,.2f} &ndash; "
+                        f"&#36;{range_high:,.2f}</b> per share. Relative to your "
+                        f"<b>&#36;{buy_price:,.2f}</b> cost, that's a position of roughly "
+                        f"<b>&#36;{pl_low:,.2f}</b> to <b>&#36;{pl_high:,.2f}</b> per share."
+                    )
+                    if shares_owned > 0:
+                        body += (
+                            f"<br><br>On <b>{shares_owned}</b> shares: your total gain/loss versus "
+                            f"what you paid could land between <b>&#36;{pl_low * shares_owned:,.2f}</b> "
+                            f"and <b>&#36;{pl_high * shares_owned:,.2f}</b>."
+                        )
+                    callout(body)
+                    callout(
+                        "A range of likely movement, not a prediction of profit. The stock's future "
+                        "depends on today's price and volatility, not on when you bought.", "info"
+                    )
+
+                st.divider()
+                section("Forecast Graph")
+                x_hist = "Date" if has_dates else "Day"
+                x_fore = "Date" if has_dates else "Day"
                 hist_view = forecast_df.tail(max(60, forecast_days * 2))
+
+                fig = go.Figure()
                 fig.add_trace(go.Scatter(
-                    x=hist_view["Day"], y=hist_view["Close"], mode="lines",
-                    name="Historical", line=dict(color="#5B8DEF", width=2),
+                    x=hist_view[x_hist], y=hist_view["Close"], mode="lines",
+                    name="Historical", line=dict(color="#6E9BF0", width=2.2),
                 ))
                 fig.add_trace(go.Scatter(
-                    x=forecast_results["Day"], y=forecast_results["Center"], mode="lines",
+                    x=forecast_results[x_fore], y=forecast_results["Center"], mode="lines",
                     name="Current price (no directional call)",
                     line=dict(color="#E0A33E", dash="dash", width=2),
                 ))
                 fig.add_trace(go.Scatter(
-                    x=forecast_results["Day"], y=forecast_results["Upper Bound"], mode="lines",
+                    x=forecast_results[x_fore], y=forecast_results["Upper Bound"], mode="lines",
                     line=dict(width=0), showlegend=False, hoverinfo="skip",
                 ))
                 fig.add_trace(go.Scatter(
-                    x=forecast_results["Day"], y=forecast_results["Lower Bound"], mode="lines",
-                    fill="tonexty", fillcolor="rgba(224,163,62,0.18)", line=dict(width=0),
+                    x=forecast_results[x_fore], y=forecast_results["Lower Bound"], mode="lines",
+                    fill="tonexty", fillcolor="rgba(224,163,62,0.20)", line=dict(width=0),
                     name="Expected Range", hoverinfo="skip",
                 ))
+                fig.add_annotation(
+                    x=hist_view[x_hist].iloc[-1], y=current_price,
+                    text="Now", showarrow=True, arrowhead=2, arrowsize=1,
+                    arrowcolor="#9C958A", ax=-28, ay=-30,
+                    font=dict(color="#ECE7DE", size=12),
+                )
                 fig.update_layout(
                     template="plotly_dark",
                     paper_bgcolor="rgba(0,0,0,0)",
                     plot_bgcolor="rgba(0,0,0,0)",
-                    xaxis_title="Day", yaxis_title="Price",
-                    legend_title="", margin=dict(t=20, b=20),
-                    font=dict(family="IBM Plex Sans"),
+                    xaxis_title="", yaxis_title="Price ($)",
+                    legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+                    margin=dict(t=30, b=20, l=10, r=10),
+                    font=dict(family="IBM Plex Sans", color="#ECE7DE"),
+                    hovermode="x unified",
                 )
+                fig.update_xaxes(showgrid=True, gridcolor="rgba(255,255,255,0.05)")
+                fig.update_yaxes(showgrid=True, gridcolor="rgba(255,255,255,0.05)")
                 st.plotly_chart(fig, use_container_width=True)
 
                 with st.expander("See the forecast range as a table"):
-                    st.dataframe(forecast_results, use_container_width=True)
+                    show_cols = (["Date"] if has_dates else ["Day"]) + ["Center", "Upper Bound", "Lower Bound"]
+                    st.dataframe(forecast_results[show_cols], use_container_width=True)
 
             # ---- TRUST CHECK ----
             with tab_trust:
-                st.subheader("Backtest: Is the Forecast Range Trustworthy?")
-                st.write(
-                    "At hundreds of past dates we drew this same volatility range using only the "
-                    "data available then, then checked what the price actually did next. A "
-                    "trustworthy range should contain the real price most of the time."
-                )
+                section("Backtest: Is the Forecast Range Trustworthy?",
+                        "At hundreds of past dates we drew this same range and checked what the price actually did next.")
                 if coverage is not None:
                     b1, b2 = st.columns(2)
-                    b1.metric("Coverage", f"{coverage:.1f}%")
+                    b1.metric("Coverage", f"{coverage:.1f}%", help="How often the real price landed inside the range")
                     b2.metric("Windows Tested", f"{total_count}")
-                    st.caption(
-                        "A one-standard-deviation range should capture roughly 68% of outcomes if "
-                        "moves were perfectly normal. Stocks have 'fat tails', so a bit lower is normal."
-                    )
+                    cov_kind = "green" if coverage >= 60 else ("amber" if coverage >= 50 else "blue")
+                    meter("Coverage vs 68% target", coverage, kind=cov_kind, suffix="%")
                     if coverage >= 60:
-                        st.success("Well-calibrated: captures about as much as expected — an honest picture of risk.")
+                        callout("<b>Well-calibrated.</b> The range captures about as much as expected — an honest picture of risk.", "good")
                     elif coverage >= 50:
-                        st.info("Reasonably calibrated but a touch narrow — real prices escape a bit more than a normal curve predicts.")
+                        callout("<b>Reasonably calibrated</b> but a touch narrow — real prices escape a bit more than a normal curve predicts (fat tails).", "info")
                     else:
-                        st.warning("Too narrow for this stock: prices escape more often than expected. Treat with extra caution.")
+                        callout("<b>Too narrow for this stock</b> — prices escape more often than expected. Treat with extra caution.", "warn")
                 else:
                     st.info("Not enough history to run the backtest. Try a longer period.")
 
@@ -748,13 +937,13 @@ elif page == "Stock Forecast":
                         e2.metric("Baseline MAE", f"{baseline_mae:.5f}")
                         e3.metric("Model R²", f"{r2:.2f}")
                         if baseline_mae <= mae:
-                            st.warning(
+                            callout(
                                 "The simple baseline matched or beat the model — so we ship the "
                                 "baseline. A one-line rule beating a complex model is a real, "
-                                "well-known result in finance, not a failure."
+                                "well-known result in finance, not a failure.", "warn"
                             )
                         else:
-                            st.success("The model edged out the baseline on this ticker.")
+                            callout("The model edged out the baseline on this ticker.", "good")
                         st.caption("Feature importance (what the model leaned on most):")
                         st.dataframe(importance_df, use_container_width=True)
                     else:
